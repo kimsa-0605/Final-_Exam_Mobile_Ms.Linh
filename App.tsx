@@ -1,6 +1,6 @@
 
-import React, { ReactNode } from 'react';
-import { StyleSheet, useColorScheme, View } from 'react-native';
+import React, { ReactNode, useEffect } from 'react';
+import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Home from './src/page/Home';
 import { NavigationContainer } from '@react-navigation/native';
@@ -14,6 +14,11 @@ import Register from './src/page/Register';
 import Admin from './src/page/Admin';
 import ManageUsers from './src/page/ManageUsers';
 import ManageProducts from './src/page/ManageProducts';
+import Cart from './src/page/Cart';
+import { createTables, getDbConnection, insertSampleDb } from './src/database/dbService';
+import Checkout from './src/page/Checkout';
+import ManageCategories from './src/page/ManageCategories';
+import ManageOrders from './src/page/ManageOrders';
 
 export type RootStackParamList = {
   Home: undefined;
@@ -25,6 +30,10 @@ export type RootStackParamList = {
   Admin: undefined;
   ManageUsers: undefined;
   ManageProducts: undefined;
+  ManageCategories: undefined;
+  Cart: undefined;
+  Checkout: undefined;
+  ManageOrders: undefined;
 }
 
 const UserProvider = ({ children }: { children: ReactNode }) => {
@@ -34,6 +43,17 @@ const UserProvider = ({ children }: { children: ReactNode }) => {
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
   const Stack = createNativeStackNavigator<RootStackParamList>();
+
+  useEffect(() => {
+    const setup = async () => {
+      const db = await getDbConnection();
+      await createTables(db);
+      await insertSampleDb(db);
+      console.log("Database setup complete");
+    };
+
+    setup();
+  }, []);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -47,9 +67,13 @@ function App() {
               <Stack.Screen name="Register" component={Register} options={{ headerShown: false }} />
               <Stack.Screen name="Login" component={Login} options={{ headerShown: false }} />
               <Stack.Screen name="User" component={User} options={{ headerShown: false }} />
-              <Stack.Screen name="Admin" component={Admin} />
-              <Stack.Screen name="ManageUsers" component={ManageUsers} />
-              <Stack.Screen name="ManageProducts" component={ManageProducts} />
+              <Stack.Screen name="Admin" component={Admin} options={{ headerShown: false }} />
+              <Stack.Screen name="ManageUsers" component={ManageUsers} options={{ headerShown: false }} />
+              <Stack.Screen name="ManageProducts" component={ManageProducts} options={{ headerShown: false }} />
+              <Stack.Screen name="ManageCategories" component={ManageCategories} options={{ headerShown: false }} />
+              <Stack.Screen name="ManageOrders" component={ManageOrders} options={{ headerShown: false }} />
+              <Stack.Screen name="Cart" component={Cart} options={{ headerShown: false }} />
+              <Stack.Screen name="Checkout" component={Checkout} options={{ headerShown: false }} />
             </Stack.Navigator>
           </UserLayout>
         </NavigationContainer>

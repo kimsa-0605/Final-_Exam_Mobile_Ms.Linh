@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View, Alert } from "react-native";
-import { createUser, getUserByEmail } from "../service/UserService"; // import service
+import { createUser, getUserByEmail } from "../service/UserService"; 
 
 const Register = ({ navigation }: any) => {
   const [name, setName] = useState("");

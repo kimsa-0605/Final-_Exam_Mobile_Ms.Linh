@@ -1,7 +1,15 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, TextInput, TouchableOpacity, View, Alert } from "react-native";
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+  Alert,
+} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { loginUser } from "../service/UserService";
+import EventBus from "../utils/EventBus";
 
 const Login = ({ navigation }: any) => {
   const [email, setEmail] = useState("");
@@ -15,9 +23,13 @@ const Login = ({ navigation }: any) => {
 
     try {
       const user = await loginUser(email, password);
+
       if (user) {
         await AsyncStorage.setItem("userId", String(user.id));
         await AsyncStorage.setItem("userEmail", user.email);
+
+        EventBus.emit("login_success");
+
         Alert.alert("Thành công", "Đăng nhập thành công!");
 
         if (user.email.toLowerCase() === "admin@example.com") {
@@ -77,14 +89,14 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#f7e7dc",
     padding: 25,
-    justifyContent: "center"
+    justifyContent: "center",
   },
   title: {
     fontSize: 30,
     fontWeight: "bold",
     textAlign: "center",
     color: "#5b3a29",
-    marginBottom: 30
+    marginBottom: 30,
   },
   input: {
     backgroundColor: "#fff",
@@ -94,27 +106,27 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     fontSize: 16,
     marginBottom: 15,
-    color: "#5b3a29"
+    color: "#5b3a29",
   },
   button: {
     backgroundColor: "#c68255",
     padding: 12,
     borderRadius: 8,
     alignItems: "center",
-    marginTop: 10
+    marginTop: 10,
   },
   disabled: {
-    backgroundColor: "#d1b7a0"
+    backgroundColor: "#d1b7a0",
   },
   buttonText: {
     color: "#fff",
     fontSize: 16,
-    fontWeight: "bold"
+    fontWeight: "bold",
   },
   link: {
     fontSize: 14,
     color: "#874c3c",
     textAlign: "center",
-    marginTop: 12
-  }
+    marginTop: 12,
+  },
 });

@@ -2,37 +2,55 @@ import { Text, View, TouchableOpacity, Image } from "react-native";
 import NavigationBar from "../component/NavigationBar";
 import React, { useState, useCallback } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useNavigation, NavigationProp, useFocusEffect } from "@react-navigation/native";
+import {
+  useNavigation,
+  NavigationProp,
+  useFocusEffect,
+} from "@react-navigation/native";
 import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
 import { RootStackParamList } from "../../App";
 import { getUserById } from "../service/UserService";
+import EventBus from "../utils/EventBus";
 
 const UserLayout = ({ children }: { children: React.ReactNode }) => {
   const navigation = useNavigation<NavigationProp<RootStackParamList>>();
   const [userId, setUserId] = useState<string | null>(null);
   const [avatar, setAvatar] = useState<string | null>(null);
 
+  const fetchUser = async () => {
+    const id = await AsyncStorage.getItem("userId");
+    setUserId(id);
+
+    if (id) {
+      const user = await getUserById(Number(id));
+      setAvatar(user?.avatar || null);
+    } else {
+      setAvatar(null);
+    }
+  };
+
   useFocusEffect(
     useCallback(() => {
-      const fetchUser = async () => {
-        const id = await AsyncStorage.getItem("userId");
-        setUserId(id);
-
-        if (id) {
-          const user = await getUserById(Number(id));
-          setAvatar(user?.avatar || null);
-        } else {
-          setAvatar(null);
-        }
-      };
       fetchUser();
+
+      EventBus.on("login_success", fetchUser);
+      EventBus.on("logout_success", fetchUser);
+
+      return () => {
+        EventBus.off("login_success", fetchUser);
+        EventBus.off("logout_success", fetchUser);
+      };
     }, [])
   );
 
   const handleLogout = async () => {
     await AsyncStorage.removeItem("userId");
+    await AsyncStorage.removeItem("userEmail");
     setUserId(null);
     setAvatar(null);
+
+    EventBus.emit("logout_success");
+    navigation.navigate("Login");
   };
 
   return (
@@ -79,7 +97,7 @@ const UserLayout = ({ children }: { children: React.ReactNode }) => {
 
               <TouchableOpacity onPress={handleLogout}>
                 <Text style={{ fontWeight: "bold", fontSize: 14, color: "#c44" }}>
-                  Logout
+                  Đăng Xuất
                 </Text>
               </TouchableOpacity>
             </>

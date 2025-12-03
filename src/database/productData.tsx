@@ -60,7 +60,7 @@ const productsData: any = [
   {
     name: 'Paris Dress',
     price: 100,
-    image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQesUoom1Q93lSTLE-wlMRhEFe-iiO0Dpo9jx8Ya5a_frLfTEbkuVnHwy23t4Ff-H8ozI&usqp=CAU',
+    image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQesU…lMRhEFe-iiO0Dpo9jx8Ya5a_frLfTEbkuVnHwy23t4Ff-H8ozI&usqp=CAU',
     category_id: 2,
     description:
       'A chic Parisian-inspired dress blending modern elegance with European minimalism. Designed for confident and stylish women, the dress fits well for work, dinner dates, travel, or any moment where you want to leave a lasting impression effortlessly.'
@@ -116,6 +116,5 @@ export const insertSampleProducts = async (db: SQLiteDatabase) => {
       [element.name, element.price, element.image, element.category_id, element.description]
     );
   }
-
-  console.log("Sample products inserted");
+console.log("Sample products inserted");
 }
