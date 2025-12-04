@@ -37,12 +37,6 @@ const Admin = () => {
         >
           <Text style={styles.buttonText}>📂 Quản lý Loại sản phẩm</Text>
         </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.button, { backgroundColor: "#b58e61" }]}
-          onPress={() => navigation.navigate("ManageCategories")}
-        >
-          <Text style={styles.buttonText}>📂 Quản lý Loại sản phẩm</Text>
-        </TouchableOpacity>
 
         <TouchableOpacity
           style={[styles.button, { backgroundColor: "#b58e61" }]}

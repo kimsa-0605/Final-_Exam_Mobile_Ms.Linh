@@ -1,4 +1,5 @@
 import { Text, View, TouchableOpacity, Image } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import NavigationBar from "../component/NavigationBar";
 import React, { useState, useCallback } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -54,7 +55,7 @@ const UserLayout = ({ children }: { children: React.ReactNode }) => {
   };
 
   return (
-    <View style={{ flex: 1 }}>
+    <SafeAreaView style={{ flex: 1 }}>
       <View
         style={{
           height: 50,
@@ -108,7 +109,7 @@ const UserLayout = ({ children }: { children: React.ReactNode }) => {
       {children}
 
       <NavigationBar />
-    </View>
+    </SafeAreaView>
   );
 };
 

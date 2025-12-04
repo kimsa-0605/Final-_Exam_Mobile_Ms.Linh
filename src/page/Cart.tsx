@@ -172,7 +172,7 @@ const Cart = () => {
       <Text style={styles.title}>Lịch sử đơn hàng</Text>
       <FlatList
         data={orders}
-        keyExtractor={(item) => item.payment_id.toString()}
+        keyExtractor={(item) => item.payment_id?.toString()}
         renderItem={renderOrderItem}
       />
     </View>

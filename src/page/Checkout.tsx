@@ -61,7 +61,7 @@ const Checkout = () => {
             <Image source={{ uri: item.image }} style={styles.image} />
             <View style={{ flex: 1 }}>
               <Text style={styles.name}>{item.name}</Text>
-              <Text style={styles.price}>{item.price.toLocaleString()}₫</Text>
+              <Text style={styles.price}>{item.price.toLocaleString()}$</Text>
               <Text>Số lượng: {item.quantity}</Text>
             </View>
           </View>
@@ -88,7 +88,7 @@ const Checkout = () => {
       </View>
 
       <View style={styles.box}>
-        <Text style={styles.total}>Tổng tiền: {total.toLocaleString()}₫</Text>
+        <Text style={styles.total}>Tổng tiền: {total.toLocaleString()}$</Text>
         <TouchableOpacity style={styles.btn} onPress={handleConfirm}>
           <Text style={{ fontSize: 18, color: "#fff", fontWeight: "bold" }}>Đặt hàng</Text>
         </TouchableOpacity>
@@ -110,8 +110,8 @@ const styles = StyleSheet.create({
   input: { borderWidth: 1, borderColor: "#ddd", padding: 10, borderRadius: 8, marginBottom: 10 },
   methods: { marginBottom: 15 },
   method: { backgroundColor: "#eee", padding: 12, borderRadius: 8, marginBottom: 8 },
-  methodActive: { backgroundColor: "#333" },
-  methodText: { color: "#000", fontSize: 14 },
+  methodActive: { backgroundColor: "#ef620bff" },
+  methodText: { color: "#0b0101ff", fontSize: 14 },
   box: { backgroundColor: "#222", padding: 15, borderRadius: 12 },
   total: { color: "#fff", fontSize: 18, marginBottom: 12 },
   btn: { backgroundColor: "crimson", padding: 12, borderRadius: 10, alignItems: "center" },

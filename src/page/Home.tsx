@@ -88,7 +88,7 @@ const Home = () => {
     <View style={{ flex: 1 }}>
       <Banner />
       <View style={styles.container}>
-        <Text style={styles.header}>Thời trang cuối năm</Text>
+        <Text style={styles.header}>Thời trang Vintage</Text>
 
         <View style={styles.searchBox}>
           <TextInput

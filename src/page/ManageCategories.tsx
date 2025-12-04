@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import { getDbConnection } from "../database/dbService";
 import { SQLiteDatabase } from "react-native-sqlite-storage";
+import { useNavigation } from "@react-navigation/native";
 
 interface Category {
   id: number;
@@ -21,6 +22,8 @@ interface Category {
 }
 
 const ManageCategories = () => {
+  const navigation: any = useNavigation();
+
   const [categories, setCategories] = useState<Category[]>([]);
   const [search, setSearch] = useState("");
 
@@ -72,7 +75,9 @@ const ManageCategories = () => {
         editingCategory.id,
       ]);
     } else {
-      await db.executeSql("INSERT INTO categories (name) VALUES (?)", [nameInput]);
+      await db.executeSql("INSERT INTO categories (name) VALUES (?)", [
+        nameInput,
+      ]);
     }
 
     setModalVisible(false);
@@ -80,22 +85,18 @@ const ManageCategories = () => {
   };
 
   const deleteCategory = async (id: number) => {
-    Alert.alert(
-      "Xóa danh mục",
-      "Bạn có chắc muốn xóa danh mục này?",
-      [
-        { text: "Hủy" },
-        {
-          text: "Xóa",
-          style: "destructive",
-          onPress: async () => {
-            const db: SQLiteDatabase = await getDbConnection();
-            await db.executeSql("DELETE FROM categories WHERE id=?", [id]);
-            loadCategories();
-          },
+    Alert.alert("Xóa danh mục", "Bạn có chắc muốn xóa?", [
+      { text: "Hủy" },
+      {
+        text: "Xóa",
+        style: "destructive",
+        onPress: async () => {
+          const db: SQLiteDatabase = await getDbConnection();
+          await db.executeSql("DELETE FROM categories WHERE id=?", [id]);
+          loadCategories();
         },
-      ]
-    );
+      },
+    ]);
   };
 
   return (
@@ -104,7 +105,7 @@ const ManageCategories = () => {
 
       <TextInput
         style={styles.searchInput}
-        placeholder="Tìm kiếm danh mục..."
+        placeholder="Tìm kiếm..."
         value={search}
         onChangeText={setSearch}
       />
@@ -119,17 +120,24 @@ const ManageCategories = () => {
         renderItem={({ item }) => (
           <View style={styles.categoryCard}>
             <Text style={styles.categoryName}>{item.name}</Text>
+
             <View style={styles.actionRow}>
               <TouchableOpacity
-                style={styles.editBtn}
-                onPress={() => openEditModal(item)}
+                style={styles.smallBtn}
+                onPress={() =>
+                  navigation.navigate("ManageProducts", {
+                    defaultCategory: item.id, // ⭐ TRUYỀN CATEGORY
+                  })
+                }
               >
+                <Text style={{ color: "#fff" }}>+ Sản phẩm</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity onPress={() => openEditModal(item)}>
                 <Text style={styles.editText}>Sửa</Text>
               </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.deleteBtn}
-                onPress={() => deleteCategory(item.id)}
-              >
+
+              <TouchableOpacity onPress={() => deleteCategory(item.id)}>
                 <Text style={styles.deleteText}>Xóa</Text>
               </TouchableOpacity>
             </View>
@@ -137,13 +145,14 @@ const ManageCategories = () => {
         )}
       />
 
+      {/* MODAL ADD / EDIT */}
       <Modal visible={modalVisible} transparent animationType="fade">
         <KeyboardAvoidingView
           behavior={Platform.OS === "ios" ? "padding" : undefined}
           style={styles.modalOverlay}
         >
           <View style={styles.modalContainer}>
-            <ScrollView contentContainerStyle={styles.modalBox}>
+            <ScrollView>
               <Text style={styles.modalTitle}>
                 {editingCategory ? "Sửa danh mục" : "Thêm danh mục"}
               </Text>
@@ -156,15 +165,11 @@ const ManageCategories = () => {
               />
 
               <View style={styles.modalBtns}>
-                <TouchableOpacity
-                  style={styles.cancelBtn}
-                  onPress={() => setModalVisible(false)}
-                >
+                <TouchableOpacity onPress={() => setModalVisible(false)}>
                   <Text>Hủy</Text>
                 </TouchableOpacity>
-
                 <TouchableOpacity style={styles.saveBtn} onPress={saveCategory}>
-                  <Text style={{ color: "#fff", fontWeight: "600" }}>Lưu</Text>
+                  <Text style={{ color: "#fff" }}>Lưu</Text>
                 </TouchableOpacity>
               </View>
             </ScrollView>
@@ -179,85 +184,64 @@ export default ManageCategories;
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16, backgroundColor: "#FFF8E7" },
-  title: {
-    fontSize: 22,
-    fontWeight: "700",
-    marginBottom: 10,
-    color: "#50341a",
-    textAlign: "center",
-  },
+  title: { fontSize: 22, fontWeight: "700", textAlign: "center", marginBottom: 10 },
   searchInput: {
-    backgroundColor: "#f2f2f2",
+    backgroundColor: "#eee",
     padding: 10,
-    borderRadius: 10,
+    borderRadius: 8,
     marginBottom: 10,
   },
   addBtn: {
     backgroundColor: "#6A4E23",
     padding: 12,
     borderRadius: 10,
-    marginBottom: 15,
     alignItems: "center",
+    marginBottom: 15,
   },
-  addBtnText: { color: "#fff", fontSize: 16, fontWeight: "600" },
+  addBtnText: { color: "#fff", fontWeight: "600" },
   categoryCard: {
     backgroundColor: "#fff",
+    padding: 15,
     borderRadius: 12,
     marginBottom: 12,
-    padding: 15,
-    elevation: 4,
-    shadowColor: "#000",
-    shadowOpacity: 0.1,
-    shadowOffset: { width: 0, height: 2 },
-    shadowRadius: 5,
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
   },
-  categoryName: { fontSize: 16, fontWeight: "600", color: "#3a2b1f" },
-  actionRow: { flexDirection: "row" },
-  editBtn: { marginRight: 15 },
-  editText: { color: "#2a81ea", fontWeight: "600" },
-  deleteBtn: {},
-  deleteText: { color: "red", fontWeight: "600" },
+  categoryName: { fontSize: 16, fontWeight: "600" },
+  actionRow: { flexDirection: "row", alignItems: "center" },
+  smallBtn: {
+    backgroundColor: "#6A4E23",
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    marginRight: 10,
+  },
+  editText: { color: "#2a81ea", marginRight: 10 },
+  deleteText: { color: "red" },
 
   modalOverlay: {
     flex: 1,
     justifyContent: "center",
-    alignItems: "center",
     backgroundColor: "rgba(0,0,0,0.4)",
   },
   modalContainer: {
-    width: "90%",
-    maxHeight: "50%",
-    borderRadius: 16,
     backgroundColor: "#fff",
+    margin: 20,
     padding: 20,
+    borderRadius: 16,
   },
-  modalBox: { paddingBottom: 10 },
-  modalTitle: {
-    fontSize: 20,
-    fontWeight: "700",
-    marginBottom: 15,
-    textAlign: "center",
-    color: "#4e3820",
-  },
+  modalTitle: { fontSize: 18, fontWeight: "700", marginBottom: 15 },
   modalInput: {
-    backgroundColor: "#f2f2f2",
+    backgroundColor: "#eee",
     padding: 12,
-    borderRadius: 10,
-    marginBottom: 12,
+    borderRadius: 8,
+    marginBottom: 15,
   },
-  modalBtns: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    marginTop: 10,
-  },
-  cancelBtn: { marginRight: 15 },
+  modalBtns: { flexDirection: "row", justifyContent: "space-between" },
   saveBtn: {
     backgroundColor: "#6A4E23",
     paddingHorizontal: 20,
-    paddingVertical: 12,
+    paddingVertical: 10,
     borderRadius: 10,
   },
 });
